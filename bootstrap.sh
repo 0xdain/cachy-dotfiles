@@ -29,6 +29,8 @@ Options:
                     Cannot be combined with --vanilla-arch.
   --vanilla-arch    Skip packages/cachyos.txt (CachyOS-only packages). Intended
                     for vanilla Arch; packages/official.txt stays portable.
+                    Before installing, checks that lib32-vulkan-icd-loader is
+                    resolvable (requires [multilib] in /etc/pacman.conf).
   --no-packages     Skip all package installation and removal; only link the
                     tracked dotfiles and apply GNOME settings.
   --remove-bloat    Also remove currently installed packages listed in
@@ -138,6 +140,17 @@ verify_zbook_hardware() {
   fi
 }
 
+verify_vanilla_arch_multilib() {
+  if ((VANILLA_ARCH == 0 || DRY_RUN || NO_PACKAGES)); then
+    return 0
+  fi
+
+  command -v pacman >/dev/null 2>&1 || die "pacman not found"
+  if ! pacman -Si lib32-vulkan-icd-loader >/dev/null 2>&1; then
+    die "lib32-vulkan-icd-loader is not resolvable. Enable [multilib] in /etc/pacman.conf (uncomment the [multilib] section and its Include line), then run 'sudo pacman -Syu' and retry."
+  fi
+}
+
 install_official_packages() {
   local -a official_pkgs=()
   local -a cachyos_pkgs=()
@@ -197,10 +210,10 @@ install_aur_packages() {
   else
     log "yay is missing; yay-bin will be built from the AUR in a temporary directory under /tmp."
     if ((DRY_RUN)); then
-      log '[dry-run] tmpdir=$(mktemp -d /tmp/cachy-dotfiles-yay-bin.XXXXXX)'
-      log '[dry-run] git clone https://aur.archlinux.org/yay-bin.git "$tmpdir/yay-bin"'
-      log '[dry-run] (cd "$tmpdir/yay-bin" && makepkg -si)'
-      log '[dry-run] rm -rf -- "$tmpdir"  # also runs automatically on exit/failure'
+      log "[dry-run] tmpdir=\$(mktemp -d /tmp/cachy-dotfiles-yay-bin.XXXXXX)"
+      log "[dry-run] git clone https://aur.archlinux.org/yay-bin.git \"\$tmpdir/yay-bin\""
+      log "[dry-run] (cd \"\$tmpdir/yay-bin\" && makepkg -si)"
+      log "[dry-run] rm -rf -- \"\$tmpdir\"  # also runs automatically on exit/failure"
     else
       for tool in git makepkg sudo; do
         command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
@@ -356,6 +369,8 @@ run_zbook_checks() {
 if ((ZBOOK)); then
   verify_zbook_hardware
 fi
+
+verify_vanilla_arch_multilib
 
 if ((NO_PACKAGES)); then
   log "Skipping all package operations because --no-packages was given."

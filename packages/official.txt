@@ -70,9 +70,9 @@ grub
 gst-libav
 gst-plugin-dav1d
 gst-plugin-pipewire
+gst-plugin-va
 gst-plugins-bad
 gst-plugins-ugly
-gst-plugin-va
 gvfs-afc
 gvfs-dnssd
 gvfs-gphoto2
@@ -139,10 +139,10 @@ reflector
 resources
 ripgrep
 rsync
+s-nail
 sg3_utils
 showtime
 smartmontools
-s-nail
 snapshot
 sudo
 sushi

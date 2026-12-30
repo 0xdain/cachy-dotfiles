@@ -29,7 +29,12 @@ fail() {
   FAILURES=$((FAILURES + 1))
 }
 
-while (($# > 0)); do
+if (($# > 1)); then
+  usage >&2
+  printf 'error: too many arguments\n' >&2
+  exit 2
+fi
+if (($# == 1)); then
   case "$1" in
     -h|--help)
       usage
@@ -41,8 +46,7 @@ while (($# > 0)); do
       exit 2
       ;;
   esac
-  shift
-done
+fi
 
 # 1. Hardware identity
 product_file="/sys/class/dmi/id/product_name"

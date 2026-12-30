@@ -41,17 +41,20 @@ Other useful invocations:
 ./bootstrap.sh --remove-bloat --dry-run
 ./scripts/gnome-settings.sh --dry-run
 ./scripts/zbook-check.sh            # read-only ZBook verification, safe to re-run
+./scripts/refresh-lists.sh --dry-run # preview package-list refresh (safe default)
 ./bootstrap.sh --help
 ```
 
 ## Before committing (quick reminder)
 
-Run the syntax check and dry-run before every commit, and review what is staged:
+Run the syntax check and dry-run checks before every commit, and review what is staged:
 
 ```bash
 bash -n bootstrap.sh scripts/*.sh
 ./bootstrap.sh --dry-run
 ./bootstrap.sh --zbook --dry-run     # on the ZBook
+./bootstrap.sh --vanilla-arch --dry-run
+./scripts/refresh-lists.sh --dry-run
 git status --short
 git diff --cached
 ```
@@ -63,7 +66,11 @@ OpenCode data, browser profiles, SSH files, caches, or other private data.
 
 ```text
 cachy-dotfiles/
+├── .github/
+│   └── workflows/
+│       └── lint.yml                    # CI: bash -n, ShellCheck, --help smoke tests
 ├── .gitignore
+├── LICENSE                             # MIT License (2026 Abdallah Ibrahim / 0xdain)
 ├── README.md
 ├── bootstrap.sh
 ├── dotfiles/
@@ -78,6 +85,7 @@ cachy-dotfiles/
 │   └── optional-remove.txt             # 10 opt-in bloat-removal candidates
 └── scripts/
     ├── gnome-settings.sh               # applies only the 5 tracked GSettings keys
+    ├── refresh-lists.sh                # preview/apply package-list refresh
     └── zbook-check.sh                  # read-only DMI, package, and DKMS checks
 ```
 
@@ -88,7 +96,7 @@ cachy-dotfiles/
 | *(none)* | Installs `official.txt` + `cachyos.txt` + AUR packages using `sudo pacman -Syu --needed`, links dotfiles with backups, refreshes the font cache, and applies GNOME settings. |
 | `--dry-run` | Prints planned commands and backup paths. Makes no files/directories, no symlinks, no backups, no `fc-cache` writes, no GSettings changes, no package changes, and never invokes `sudo`. |
 | `--zbook` | Requires DMI product name `HP ZBook 15 G3` before changing anything. Adds `zbook.txt` to the official package transaction and runs `scripts/zbook-check.sh`. Cannot be combined with `--vanilla-arch`. |
-| `--vanilla-arch` | Skips `cachyos.txt`; only portable `official.txt`, AUR packages, dotfiles, and GNOME settings are installed. |
+| `--vanilla-arch` | Skips `cachyos.txt`; only portable `official.txt`, AUR packages, dotfiles, and GNOME settings are installed. Before package changes (unless `--dry-run`/`--no-packages`), checks that `lib32-vulkan-icd-loader` resolves via `pacman -Si` and fails early with `[multilib]` instructions if not. |
 | `--no-packages` | Skips all package installation and removal. Only links dotfiles, refreshes fonts, and applies GNOME settings. Cannot be combined with `--remove-bloat`. |
 | `--remove-bloat` | Explicit opt-in to remove **currently installed** packages listed in `optional-remove.txt`, using `sudo pacman -Rns` with normal interactive confirmation. Off by default. |
 | `-h`, `--help` | Show usage. |
@@ -103,6 +111,9 @@ then skips packages and ZBook package checks, doing only dotfiles + GNOME.
    - Rejects incompatible flag combinations.
    - With `--zbook`, verifies `/sys/class/dmi/id/product_name` is
      `HP ZBook 15 G3` before any change.
+   - With `--vanilla-arch` (and not `--dry-run`/`--no-packages`), checks that
+     `lib32-vulkan-icd-loader` is resolvable via `pacman -Si`; otherwise it fails
+     early and tells you to enable `[multilib]` in `/etc/pacman.conf`.
 2. **Official packages** (unless `--no-packages`)
    - Loads `official.txt`, plus `cachyos.txt` unless `--vanilla-arch`, plus
      `zbook.txt` if `--zbook`.
@@ -180,20 +191,27 @@ AUR step runs.
 
 ### Refreshing the lists later
 
-The source lists were exported from:
+Run this on the machine being exported (no `sudo` needed):
+
+```bash
+./scripts/refresh-lists.sh --dry-run   # default; preview diffs only
+./scripts/refresh-lists.sh --apply     # write the four package lists
+```
+
+The script reads `pacman -Qqen` (explicit official) and `pacman -Qqem` (explicit
+AUR), sorts entries, and regenerates the four files with clean header comments,
+current counts, and date. Existing `cachyos.txt`/`zbook.txt` entries are treated
+as known classifications, and `cachy-*`, `cachyos-*`, `linux-cachyos*`, `chwd`,
+`grub-hook`, `scx-*`, `ananicy-cpp`, and `linux-cachyos-lts*` patterns are
+classified automatically. Newly added packages that look CachyOS- or
+hardware-specific but are not recognized are clearly warned about before being
+placed in `official.txt`; move them to `cachyos.txt` or `zbook.txt` if needed
+and re-run. `optional-remove.txt` is never modified. The raw exports remain:
 
 ```bash
 pacman -Qqen   # explicit official packages
 pacman -Qqem   # explicit AUR packages
 ```
-
-When refreshing, keep the same split:
-
-- Move CachyOS-only packages to `cachyos.txt`.
-- Keep ZBook-only hardware/kernel packages in `zbook.txt`.
-- Keep only vanilla-Arch-portable packages in `official.txt` (no `cachyos-*`,
-  `linux-cachyos*`, `chwd`, `grub-hook`, etc.).
-- Update the counts in the comments and this README if they change.
 
 ## CachyOS vs vanilla Arch and future AMD desktop
 
@@ -201,9 +219,10 @@ When refreshing, keep the same split:
   kernel, packages, and mirrorlist tools come from `cachyos.txt`.
 - **`--vanilla-arch`** skips `cachyos.txt`. `official.txt` contains only packages
   available from Arch `core`/`extra`/`multilib`; enable `[multilib]` first for
-  `lib32-vulkan-icd-loader`. AUR packages still install via `yay`.
-  `--zbook` is rejected with `--vanilla-arch` because the ZBook profile and LTS
-  kernel are CachyOS-specific.
+  `lib32-vulkan-icd-loader` (the bootstrap preflight checks this via
+  `pacman -Si` and fails early with instructions if missing). AUR packages still
+  install via `yay`. `--zbook` is rejected with `--vanilla-arch` because the
+  ZBook profile and LTS kernel are CachyOS-specific.
 - **Future AMD desktop on CachyOS:** run `./bootstrap.sh` without `--zbook`. No
   NVIDIA packages and no `linux-cachyos-lts` are installed. Add `amd-ucode` and
   the appropriate AMD GPU packages for that machine; the Intel microcode/GPU
@@ -333,3 +352,15 @@ caches. `.gitignore` blocks, among other things:
 
 `.gitignore` is only a safety net: always review `git diff --cached` before
 committing, and never copy credential or application-data files into this repo.
+
+## CI lint workflow
+
+`.github/workflows/lint.yml` runs on every push and pull request on
+`ubuntu-latest`: `bash -n bootstrap.sh scripts/*.sh`, ShellCheck over the same
+scripts, and `--help` smoke tests for `bootstrap.sh`, `gnome-settings.sh`,
+`zbook-check.sh`, and `refresh-lists.sh`. The workflow needs no `pacman` or
+Arch-specific packages.
+
+## License
+
+MIT License, 2026 Abdallah Ibrahim / 0xdain. See [`LICENSE`](LICENSE).
