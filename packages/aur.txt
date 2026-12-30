@@ -1,0 +1,16 @@
+# AUR packages explicitly installed on the source machine
+# (`pacman -Qqem`, 2026-12-30). 2 packages.
+#
+# yay-bin:
+#   The AUR helper itself. It cannot install itself, so if `yay` is missing
+#   bootstrap.sh clones yay-bin into a temporary directory under /tmp, runs
+#   `makepkg -si`, cleans up the temporary directory, and skips yay-bin in the
+#   `yay -S --needed --aur` call below.
+#
+# google-chrome:
+#   Installed with the other non-helper entries via `yay -S --needed --aur`.
+#
+# Lines starting with '#' and blank lines are ignored by bootstrap.sh.
+
+google-chrome
+yay-bin

@@ -1,0 +1,92 @@
+# Local backups created by bootstrap.sh - never commit these.
+*.bak
+*.bak.*
+
+# Environment files, secrets, credentials, API keys and tokens.
+.env
+.env.*
+**/.env
+**/.env.*
+*.env
+**/secrets/
+**/secret/
+**/credentials*
+**/*credential*
+**/*token*
+**/*api[_-]key*
+**/*apikey*
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+*.gpg
+*.age
+**/auth.json
+**/service.json
+**/opencode.db*
+.netrc
+.git-credentials
+.npmrc
+.pypirc
+**/.aws/
+**/.azure/
+**/.config/gcloud/
+**/.config/gh/
+**/.docker/
+**/.kube/
+**/.config/opencode/
+**/.local/share/opencode/
+**/.local/state/opencode/
+**/.opencode/
+
+# SSH, GPG and keyrings.
+**/.ssh/
+**/.gnupg/
+**/id_rsa*
+**/id_ed25519*
+**/id_ecdsa*
+**/id_dsa*
+**/*.ppk
+**/authorized_keys
+**/known_hosts
+**/keyrings/
+**/*.keyring
+
+# Browser profiles and application data.
+**/google-chrome/
+**/chromium/
+**/BraveSoftware/
+**/.mozilla/
+**/firefox/
+**/Default/
+**/Profile */
+**/Cookies
+**/Login Data
+**/Local State
+**/Web Data
+**/*.sqlite
+**/*.sqlite3
+**/*.sqlite-*
+
+# Shell state, histories, caches, databases and build artifacts.
+**/fish_variables
+**/fish_history
+**/.*_history
+**/.bash_history
+**/.zsh_history
+**/.cache/
+**/Cache/
+**/Code Cache/
+**/GPUCache/
+**/CachedData/
+**/*.db
+**/*.db-*
+**/node_modules/
+**/__pycache__/
+*.log
+*.swp
+*.swo
+.DS_Store

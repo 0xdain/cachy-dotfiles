@@ -1,0 +1,39 @@
+# CachyOS-specific packages explicitly installed on the source machine
+# (part of `pacman -Qqen`, 2026-12-30).
+#
+# Installed by default on CachyOS. Skipped when bootstrap.sh is run with
+# `--vanilla-arch`, so only portable official.txt packages remain.
+#
+# 23 packages. Notes:
+#   - linux-cachyos and its headers are the default CachyOS kernel. The LTS
+#     fallback kernel lives in zbook.txt and is installed only with --zbook.
+#   - ananicy-cpp, cachyos-ananicy-rules and scx-* are dependencies of
+#     cachyos-settings / cachyos-kernel-manager rather than explicit packages,
+#     so they are pulled in automatically and are not listed here.
+#   - grub-hook is a CachyOS package (not in the official Arch repositories).
+#
+# Lines starting with '#' and blank lines are ignored by bootstrap.sh.
+
+cachy-update
+cachyos-drm-awaiter
+cachyos-fish-config
+cachyos-gnome-settings
+cachyos-grub-theme
+cachyos-hello
+cachyos-hooks
+cachyos-kernel-manager
+cachyos-keyring
+cachyos-mirrorlist
+cachyos-packageinstaller
+cachyos-plymouth-bootanimation
+cachyos-plymouth-theme
+cachyos-rate-mirrors
+cachyos-settings
+cachyos-v3-mirrorlist
+cachyos-v4-mirrorlist
+cachyos-wallpapers
+cachyos-zsh-config
+chwd
+grub-hook
+linux-cachyos
+linux-cachyos-headers

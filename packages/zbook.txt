@@ -1,0 +1,33 @@
+# HP ZBook 15 G3 hardware profile (part of `pacman -Qqen`, 2026-12-30).
+#
+# Installed ONLY when bootstrap.sh is run with `--zbook` (and never with
+# `--vanilla-arch`). bootstrap.sh checks the DMI product name before installing.
+# 16 packages.
+#
+# Includes:
+#   - NVIDIA 580xx legacy DKMS stack (open kernel modules are not used on this
+#     Maxwell/Pascal-generation GPU)
+#   - Intel CPU microcode and Intel graphics/audio support
+#   - linux-cachyos-lts + headers as the fallback kernel for DKMS
+#
+# A future AMD desktop should omit --zbook and add `amd-ucode` plus its own
+# GPU driver packages instead.
+#
+# Lines starting with '#' and blank lines are ignored by bootstrap.sh.
+
+intel-media-driver
+intel-media-sdk
+intel-ucode
+lib32-nvidia-580xx-utils
+lib32-opencl-nvidia-580xx
+lib32-vulkan-intel
+libva-nvidia-driver
+linux-cachyos-lts
+linux-cachyos-lts-headers
+nvidia-580xx-dkms
+nvidia-580xx-settings
+nvidia-580xx-utils
+nvidia-prime
+opencl-nvidia-580xx
+sof-firmware
+vulkan-intel
