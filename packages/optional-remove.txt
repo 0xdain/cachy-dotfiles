@@ -1,22 +1,9 @@
-# OPTIONAL bloat-removal candidates. Nothing here is removed by default.
+# Optional bloat-removal candidates (not part of pacman -Qqen).
 #
-# Used ONLY when bootstrap.sh is run with `--remove-bloat`. The script removes
-# only the entries that are currently installed, using:
-#   sudo pacman -Rns -- <installed entries>
-# Normal pacman confirmation applies; there is no --noconfirm and no orphan
-# cleanup beyond what -Rns itself does.
-#
-# Status re-checked 2026-12-30 against this machine (`pacman -Q`, commands,
-# desktop entries, and Flatpak, which is not installed):
-#   simple-scan -> NOT installed
-#   decibels    -> NOT installed
-#   malcontent  -> NOT installed (libmalcontent is an installed dependency
-#                  library and is deliberately NOT listed here)
-#   all other entries -> NOT installed
-# Because none are installed, `--remove-bloat` currently makes no changes.
-#
-# This list is not part of pacman -Qqen; it is a curated opt-in list.
-# Lines starting with '#' and blank lines are ignored by bootstrap.sh.
+# Nothing here is removed by default. With --remove-bloat, bootstrap.sh removes
+# only installed entries using `sudo pacman -Rns` with normal confirmation
+# (no --noconfirm); packages not installed are skipped.
+# This is a curated list, not a package snapshot; edit freely.
 
 # Terminal emulators
 alacritty
